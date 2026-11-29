@@ -18,6 +18,8 @@ Mock-ups from the design canvas ("Carrel mock screens"), then real simulator scr
 |:---:|:---:|:---:|:---:|
 | <img src="docs/mocks/home-for-you.png" width="200" alt="Home screen with a featured video and recommendation rows"> | <img src="docs/mocks/shorts.png" width="200" alt="Full-screen Shorts clip with like, not for me, tip, comments and share"> | <img src="docs/mocks/shorts-not-for-me.png" width="200" alt="Not for me sheet: skip, less from channel, less of tag, hide channel"> | <img src="docs/mocks/your-taste.png" width="200" alt="Your taste screen with topic weights, channels and ranking controls"> |
 
+Listen mode (podcast-style player): designs and build plan in [`docs/AUDIO_PLAYER.md`](docs/AUDIO_PLAYER.md).
+
 Real screenshots (simulator):
 
 | Wallet | Apple TV · Home |

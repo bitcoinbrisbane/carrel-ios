@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Carrel — Playback options</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0;background:#111214}
+a{color:#F2B544;text-decoration:none}a:hover{color:#f7c96b}
+button{font-family:inherit;cursor:pointer}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #08090A; color: #F5F5F6; font-family: Inter, system-ui, sans-serif; position: relative; overflow: hidden">
+  <div style="position: absolute; left: 24px; right: 24px; top: 120px; height: 260px; border-radius: 18px; background: #16202B; opacity: 0.6"></div>
+
+  <div style="position: absolute; left: 0; right: 0; bottom: 0; background: #1A1B1F; border-radius: 24px 24px 0 0; padding: 10px 20px 34px; display: flex; flex-direction: column; gap: 22px">
+    <div style="width: 40px; height: 5px; border-radius: 3px; background: #45474E; align-self: center"></div>
+
+    <div style="display: flex; align-items: center; justify-content: space-between; margin-top: -8px">
+      <h1 style="margin: 0; font-size: 20px; font-weight: 700">Playback</h1>
+      <a href="Main.dc.html" style="height: 44px; display: flex; align-items: center; font-size: 16px; font-weight: 600">Done</a>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between">
+        <h2 style="margin: 0; font-size: 14px; font-weight: 600; color: #A3A5AC">Speed</h2>
+        <span style="font-size: 22px; font-weight: 800; font-variant-numeric: tabular-nums">{{ speedLabel }}</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{ speeds }}" as="s" hint-placeholder-count="6">
+          <button type="button" onClick="{{ s.pick }}" aria-pressed="{{ s.pressed }}" style="{{ s.style }}">{{ s.label }}</button>
+        </sc-for>
+      </div>
+      <span style="font-size: 12px; color: #A3A5AC">Remembered per channel</span>
+    </div>
+
+    <div style="display: flex; flex-direction: column; gap: 10px">
+      <div style="display: flex; align-items: baseline; justify-content: space-between">
+        <h2 style="margin: 0; font-size: 14px; font-weight: 600; color: #A3A5AC">Sleep timer</h2>
+        <span style="font-size: 14px; font-weight: 600; color: #F2B544">{{ sleepNote }}</span>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px">
+        <sc-for list="{{ timers }}" as="t" hint-placeholder-count="6">
+          <button type="button" onClick="{{ t.pick }}" aria-pressed="{{ t.pressed }}" style="{{ t.style }}">{{ t.label }}</button>
+        </sc-for>
+      </div>
+    </div>
+
+    <div style="display: flex; flex-direction: column; background: #222328; border-radius: 14px; overflow: hidden">
+      <sc-for list="{{ toggles }}" as="g" hint-placeholder-count="3">
+        <label style="display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; min-height: 56px; box-sizing: border-box; border-bottom: 1px solid #2D2F35; cursor: pointer">
+          <span style="display: flex; flex-direction: column; gap: 3px">
+            <span style="font-size: 15px; font-weight: 600">{{ g.title }}</span>
+            <span style="font-size: 12px; color: #A3A5AC">{{ g.note }}</span>
+          </span>
+          <input type="checkbox" checked="{{ g.on }}" onChange="{{ g.flip }}" style="width: 22px; height: 22px; accent-color: #F2B544; flex: none">
+        </label>
+      </sc-for>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { speed: 2, timer: 3, skip: true, boost: false, bg: true };
+  }
+  renderVals() {
+    const s = this.state;
+    const chip = (on) => 'height: 44px; border-radius: 12px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; ' +
+      (on ? 'border: 0; background: #F2B544; color: #111214;' : 'border: 1px solid #34363C; background: transparent; color: #F5F5F6;');
+    const speeds = ['0.8×', '1×', '1.2×', '1.5×', '1.8×', '2×'];
+    const timers = ['Off', '15 min', '30 min', 'End of chapter', 'End of episode', '1 hr'];
+    const notes = ['', 'Stops at 11:47 pm', 'Stops at 12:02 am', 'Stops after “Fairing the seams”', 'Stops in 21 min', 'Stops at 12:32 am'];
+    return {
+      speedLabel: speeds[s.speed],
+      speeds: speeds.map((label, i) => ({ label, pressed: i === s.speed ? 'true' : 'false', style: chip(i === s.speed), pick: () => this.setState({ speed: i }) })),
+      timers: timers.map((label, i) => ({ label, pressed: i === s.timer ? 'true' : 'false', style: chip(i === s.timer), pick: () => this.setState({ timer: i }) })),
+      sleepNote: notes[s.timer],
+      toggles: [
+        { title: 'Skip silence', note: 'Trims dead air in talk episodes', on: s.skip, flip: () => this.setState({ skip: !s.skip }) },
+        { title: 'Voice boost', note: 'Levels quiet speakers and loud intros', on: s.boost, flip: () => this.setState({ boost: !s.boost }) },
+        { title: 'Keep playing when locked', note: 'Drops to audio-only to save data and battery', on: s.bg, flip: () => this.setState({ bg: !s.bg }) },
+      ],
+    };
+  }
+}
+</script>
+</body>
+</html>
